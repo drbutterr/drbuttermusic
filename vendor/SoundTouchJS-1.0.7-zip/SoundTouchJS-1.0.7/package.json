@@ -1,0 +1,56 @@
+{
+  "name": "@soundtouchjs/monorepo",
+  "version": "1.0.6",
+  "private": true,
+  "description": "SoundTouchJS monorepo",
+  "type": "module",
+  "packageManager": "pnpm@10.11.0",
+  "bugs": {
+    "url": "https://github.com/cutterbl/SoundTouchJS/issues"
+  },
+  "author": "Steve 'Cutter' Blades",
+  "contributors": [
+    "Steve 'Cutter' Blades <web.admin@cutterscrossing.com> (https://cutterscrossing.com/)",
+    "Olli Parviainen <oparviai@iki.fi> (https://www.surina.net/soundtouch/)",
+    "Ryan Berdeen <ryan@ryanberdeen.com> (http://ryanberdeen.com/)",
+    "Jakub Fiala <jakub@fiala.space> (http://fiala.space/)",
+    "Adria Holovaty (http://www.holovaty.com/)"
+  ],
+  "license": "LGPL-2.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cutterbl/SoundTouchJS.git"
+  },
+  "homepage": "https://github.com/cutterbl/SoundTouchJS",
+  "scripts": {
+    "build": "nx run-many -t build",
+    "dev": "nx dev demo",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "release": "nx release",
+    "prettier": "prettier --write '**/*.{ts,js,json,html}'",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.4.3",
+    "@commitlint/config-conventional": "^20.4.3",
+    "@nx/js": "22.5.4",
+    "@nx/vite": "22.5.4",
+    "@swc-node/register": "^1.11.1",
+    "@swc/core": "^1.15.18",
+    "@types/node": "^25.3.5",
+    "@vitest/coverage-v8": "^4.0.18",
+    "husky": "^9.1.7",
+    "nx": "22.5.4",
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "nx"
+    ]
+  }
+}

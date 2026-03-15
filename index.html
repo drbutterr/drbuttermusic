@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrButters Music App</title>
+  <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyJFAO7zajYey54t14kx2H0SCw60AZJh0Dpg&amp;s" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --storm-dark: #0a1221;
+      --storm-mid: #1c2a44;
+      --storm-light: #56607f;
+      --bolt: #7af0ff;
+      --accent: #f4ea68;
+      --text: #f5f5ff;
+      --muted: rgba(245, 245, 255, 0.65);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(122, 240, 255, 0.2), transparent 30%),
+        linear-gradient(145deg, var(--storm-dark), var(--storm-mid));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem 3rem;
+    }
+
+    #app {
+      width: min(1100px, 100%);
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 2.8rem);
+    }
+
+    header p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    section.card {
+      background: rgba(12, 18, 33, 0.85);
+      border: 1px solid rgba(122, 240, 255, 0.2);
+      border-radius: 28px;
+      padding: 1.75rem;
+      box-shadow: 0 25px 45px rgba(2, 0, 10, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    section.card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(122, 240, 255, 0.25), transparent 45%);
+      pointer-events: none;
+    }
+
+    #current-display {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    #visual-wrapper {
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      min-height: 260px;
+      background: radial-gradient(circle, rgba(122, 240, 255, 0.15), transparent 70%),
+        linear-gradient(160deg, #0d182e, #131a37 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #visualizer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #current-cover,
+    #current-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    #current-video {
+      display: none;
+      background: #000;
+    }
+
+    #current-info h2 {
+      margin: 0;
+      font-size: 1.75rem;
+    }
+
+    #current-info p {
+      margin: 0.35rem 0;
+      color: var(--muted);
+    }
+
+    .tag-row {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .controls {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .volume-row {
+      margin-top: 0.5rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      justify-content: center;
+    }
+
+    #volume-slider {
+      flex: 1;
+      accent-color: #7af0ff;
+    }
+
+    .control-grid {
+      margin-top: 0.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .control-grid label {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .control-grid span {
+      margin-left: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .controls button,
+    #file-selector {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #7af0ff, #6ad0ff 60%);
+      border: none;
+      color: #051026;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(122, 240, 255, 0.35);
+    }
+
+    button.secondary {
+      border: 1px solid rgba(122, 240, 255, 0.6);
+      background: transparent;
+      color: var(--text);
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .controls button.active {
+      border-color: rgba(244, 234, 104, 0.9);
+      background: rgba(244, 234, 104, 0.9);
+      color: #051026;
+      box-shadow: 0 8px 15px rgba(244, 234, 104, 0.45);
+    }
+
+    button.primary:disabled,
+    button.secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    #time-slider {
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    #time-display {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    #file-selector {
+      border-radius: 22px;
+      border: 1px dashed rgba(122, 240, 255, 0.5);
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 1.1rem;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: inset 0 0 30px rgba(122, 240, 255, 0.1);
+    }
+
+    #file-selector.dragover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 35px rgba(244, 234, 104, 0.4);
+    }
+
+    #playlist {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .track-card {
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      background: rgba(15, 20, 35, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .track-info strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .track-info span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .track-actions button {
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      #current-display {
+        grid-template-columns: 1fr;
+      }
+
+      #visual-wrapper {
+        min-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>🎵 DrButters Music App</h1>
+      <p>Thunderstorm-inspired drop zone for high-energy audio & film clips.</p>
+    </header>
+
+    <section class="card" id="current-display">
+      <div id="visual-wrapper">
+        <canvas id="visualizer"></canvas>
+        <img
+          id="current-cover"
+          src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMxNzE5MzciLz48ZyBvcGFjaXR5PSIuNSI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIxNTAiIGZpbGw9IiMyMjM0NDciLz48cmVjdCB5PSIxNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjMTAyMTFjIi8+PC9nPjxwYXRoIGQ9Ik05LjggMjQ5LjdMMTE1LjEgODAuOGMxLjQtMS44IDMuMS0zLjIgNS40LTMuMmgyNC41YzIuMyAwIDQuMSAxLjQgNS40IDMuMmwxMDQuNyAxNDEuM2MyLjEgMi44IDEuNyA2LjYtLjkgOC43bC0yMy4xIDE5LjVjLTIuNiAyLjItNi4wIDEuNy04LjIuNGwtMTU0LTEzOS44Yy0yLjctMi40LTIuNS02LjAtLjItOC4yWiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=="
+          alt="Album cover"
+        />
+        <video id="current-video" playsinline preload="metadata"></video>
+      </div>
+      <div id="current-info">
+        <h2 id="current-title">No track loaded</h2>
+        <p id="current-details">Drop in some audio or video files to begin.</p>
+        <div class="tag-row">
+          <span class="tag" id="status-tag">Idle</span>
+          <span class="tag" id="type-tag">—</span>
+          <span class="tag" id="duration-tag">0:00</span>
+        </div>
+        <div class="controls">
+          <button id="play-pause" class="primary" disabled>▶ Play</button>
+          <button id="skip" class="secondary" disabled>⏩ Next</button>
+          <button id="play-all" class="secondary" disabled>▶ Play All</button>
+          <button id="shuffle" class="secondary" disabled>🔀 Shuffle Off</button>
+          <button id="loop-all" class="secondary" disabled>🔁 Loop On</button>
+        </div>
+        <input type="range" id="time-slider" min="0" max="100" step="0.1" value="0" disabled />
+        <div id="time-display">0:00 / 0:00</div>
+        <div class="volume-row">
+          <label for="volume-slider">Volume</label>
+          <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" />
+        </div>
+        <div class="control-grid">
+          <div>
+            <label for="tempo-slider">Tempo</label>
+            <input id="tempo-slider" type="range" min="0.5" max="2" step="0.01" value="1" />
+            <span id="tempo-value">1.00×</span>
+          </div>
+          <div>
+            <label for="pitch-slider">Pitch</label>
+            <input id="pitch-slider" type="range" min="-24" max="24" step="0.1" value="0" />
+            <span id="pitch-value">+0.0 st</span>
+            <div
+              id="pitch-hint"
+              style="font-size:0.7rem; margin-top:0.1rem; color:rgba(245,245,255,0.65);"
+              >Tempo changes adjust playback rate directly. Drop a compiled
+              <code>soundtouch-processor.js</code> built from
+              <code>vendor/SoundTouchJS-1.0.7/packages/audio-worklet/src</code> beside <code>index.html</code>
+              so the SoundTouch worklet can take over and let tempo and pitch run independently.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="file-selector">🌩️ Drop audio or video here, or click to browse.</div>
+      <input id="file-input" type="file" accept="audio/*,video/mp4,video/quicktime,video/webm,video/ogg" multiple hidden />
+    </section>
+
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; font-size: 1.25rem;">Playlist</h2>
+        <span id="playlist-count" style="color: var(--muted);">0 tracks</span>
+      </div>
+      <div id="playlist"></div>
+    </section>
+
+    <audio id="current-audio" preload="metadata"></audio>
+  </div>
+
+  <script>
+    const allowedAudioExtensions = new Set(['mp3', 'wav', 'ogg', 'webm', 'flac', 'm4a', 'aac', 'mp4']);
+    const allowedVideoExtensions = new Set(['mp4', 'mov', 'webm', 'ogg', 'mkv', 'avi']);
+    const DEFAULT_COVER =
+      'data:image/svg+xml;base64,' +
+      'PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMxNzE5MzciLz48ZyBvcGFjaXR5PSIuNSI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIxNTAiIGZpbGw9IiMyMjM0NDciLz48cmVjdCB5PSIxNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjMTAyMTFjIi8+PC9nPjxwYXRoIGQ9Ik05LjggMjQ5LjdMMTE1LjEgODAuOGMxLjQtMS44IDMuMS0zLjIgNS40LTMuMmgyNC41YzIuMyAwIDQuMSAxLjQgNS40IDMuMmwxMDQuNyAxNDEuM2MyLjEgMi44IDEuNyA2LjYtLjkgOC43bC0yMy4xIDE5LjVjLTIuNiAyLjItNi4wIDEuNy04LjIuNGwtMTU0LTEzOS44Yy0yLjctMi40LTIuNS02LjAtLjItOC4yWiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==';
+    const playlist = [];
+    let currentIndex = -1;
+    let activeMedia = null;
+    let shuffleMode = false;
+    let loopAll = true;
+    let shuffleQueue = [];
+    const VOLUME_DEFAULT = 0.85;
+    const HEADER_READ_SIZE = 128 * 1024;
+    const textEncodingMap = {
+      0: 'iso-8859-1',
+      1: 'utf-16',
+      2: 'utf-16be',
+      3: 'utf-8',
+    };
+    const decoderCache = {};
+
+    function getDecoder(label) {
+      if (!decoderCache[label]) {
+        decoderCache[label] = new TextDecoder(label);
+      }
+      return decoderCache[label];
+    }
+
+    function decodeTextData(data, encodingByte) {
+      const label = textEncodingMap[encodingByte] || 'utf-8';
+      const decoder = getDecoder(label);
+      return decoder.decode(data).replace(/\0/g, '').trim();
+    }
+
+    function readSyncSafe(view, offset) {
+      return (
+        ((view.getUint8(offset) & 0x7f) << 21) |
+        ((view.getUint8(offset + 1) & 0x7f) << 14) |
+        ((view.getUint8(offset + 2) & 0x7f) << 7) |
+        (view.getUint8(offset + 3) & 0x7f)
+      );
+    }
+
+    function findTerminator(bytes, start, encodingByte) {
+      if (encodingByte === 1 || encodingByte === 2) {
+        for (let i = start; i < bytes.length - 1; i += 2) {
+          if (bytes[i] === 0 && bytes[i + 1] === 0) {
+            return i;
+          }
+        }
+        return bytes.length;
+      }
+      for (let i = start; i < bytes.length; i++) {
+        if (bytes[i] === 0) {
+          return i;
+        }
+      }
+      return bytes.length;
+    }
+
+    function parseApicFrame(frameBuffer) {
+      if (!frameBuffer || !frameBuffer.byteLength) return null;
+      const bytes = new Uint8Array(frameBuffer);
+      let cursor = 0;
+      const encoding = bytes[cursor++];
+      const mimeEnd = findTerminator(bytes, cursor, 0);
+      const mime = new TextDecoder('ascii')
+        .decode(bytes.subarray(cursor, mimeEnd))
+        .trim()
+        .toLowerCase();
+      cursor = mimeEnd + 1;
+      cursor += 1; // picture type
+      const descEnd = findTerminator(bytes, cursor, encoding);
+      cursor = descEnd;
+      if (encoding === 1 || encoding === 2) {
+        cursor += 2;
+      } else {
+        cursor += 1;
+      }
+      if (cursor < 0 || cursor >= bytes.length) return null;
+      const imageData = bytes.subarray(cursor);
+      if (!imageData.length) return null;
+      const mimeType = mime || 'image/jpeg';
+      return `data:${mimeType};base64,${arrayBufferToBase64(imageData)}`;
+    }
+
+    function parseId3v2(buffer) {
+      if (!buffer || buffer.byteLength < 10) return null;
+      const view = new DataView(buffer);
+      if (
+        view.getUint8(0) !== 0x49 ||
+        view.getUint8(1) !== 0x44 ||
+        view.getUint8(2) !== 0x33
+      ) {
+        return null;
+      }
+      const version = view.getUint8(3);
+      const size = readSyncSafe(view, 6);
+      let offset = 10;
+      const end = Math.min(buffer.byteLength, 10 + size);
+      if (view.getUint8(5) & 0x40) {
+        const extendedSize = readSyncSafe(view, offset);
+        offset += extendedSize;
+      }
+      const metadata = {};
+      const bytes = new Uint8Array(buffer);
+      while (offset + 10 <= end) {
+        const frameId = String.fromCharCode(
+          bytes[offset],
+          bytes[offset + 1],
+          bytes[offset + 2],
+          bytes[offset + 3],
+        ).trim();
+        if (!frameId) break;
+        const lengthOffset = offset + 4;
+        const frameSize =
+          version >= 4
+            ? readSyncSafe(view, lengthOffset)
+            : view.getUint32(lengthOffset);
+        if (frameSize <= 0) break;
+        const frameOffset = offset + 10;
+        const frameEnd = Math.min(frameOffset + frameSize, end);
+        if (frameEnd > bytes.length) break;
+        const frameData = buffer.slice(frameOffset, frameEnd);
+        if (frameId.startsWith('T')) {
+          const frameBytes = new Uint8Array(frameData);
+          if (!frameBytes.length) {
+            offset = frameEnd;
+            continue;
+          }
+          const encoding = frameBytes[0];
+          const value = decodeTextData(frameBytes.subarray(1), encoding);
+          if (frameId === 'TIT2') metadata.title = value;
+          if (frameId === 'TPE1') metadata.artist = value;
+          if (frameId === 'TALB') metadata.album = value;
+        }
+        if (frameId === 'APIC') {
+          const cover = parseApicFrame(frameData);
+          if (cover) {
+            metadata.coverImage = cover;
+          }
+        }
+        offset = frameEnd;
+      }
+      if (Object.keys(metadata).length) {
+        metadata.found = true;
+        return metadata;
+      }
+      return null;
+    }
+
+    function parseId3v1(buffer) {
+      if (!buffer || buffer.byteLength < 128) return null;
+      const bytes = new Uint8Array(buffer);
+      if (
+        String.fromCharCode(bytes[0], bytes[1], bytes[2]) !== 'TAG'
+      ) {
+        return null;
+      }
+      const decoder = getDecoder('iso-8859-1');
+      const title = decoder
+        .decode(bytes.subarray(3, 33))
+        .replace(/\0/g, '')
+        .trim();
+      const artist = decoder
+        .decode(bytes.subarray(33, 63))
+        .replace(/\0/g, '')
+        .trim();
+      const album = decoder
+        .decode(bytes.subarray(63, 93))
+        .replace(/\0/g, '')
+        .trim();
+      return {
+        title,
+        artist,
+        album,
+        found: true,
+      };
+    }
+
+    function readChunk(blob) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsArrayBuffer(blob);
+      });
+    }
+
+    async function readMetadata(file) {
+      const headSize = Math.min(HEADER_READ_SIZE, file.size);
+      const headBuffer = await readChunk(file.slice(0, headSize));
+      if (headBuffer) {
+        const id3v2 = parseId3v2(headBuffer);
+        if (id3v2) {
+          return id3v2;
+        }
+      }
+      if (file.size >= 128) {
+        const tailBuffer = await readChunk(file.slice(file.size - 128));
+        const id3v1 = parseId3v1(tailBuffer);
+        if (id3v1) {
+          return id3v1;
+        }
+      }
+      return {};
+    }
+
+    function updateTrackMetadata(track, metadata = {}) {
+      let updated = false;
+      if (metadata.title) {
+        track.title = metadata.title;
+        updated = true;
+      }
+      if (metadata.artist) {
+        track.artist = metadata.artist;
+        updated = true;
+      }
+      if (metadata.album) {
+        track.album = metadata.album;
+        updated = true;
+      }
+      if (metadata.coverImage) {
+        track.coverImage = metadata.coverImage;
+        updated = true;
+      }
+      if (updated) {
+        applyTrackText(track);
+        refreshCurrentTrackMetadata(track);
+      }
+    }
+
+    function applyTrackText(track) {
+      if (!track.cardRefs) return;
+      const { titleEl, detailEl } = track.cardRefs;
+      if (titleEl) titleEl.textContent = track.title;
+      if (detailEl) detailEl.textContent = `${track.artist} — ${track.album}`;
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 1) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    const fileInput = document.getElementById('file-input');
+    const fileSelector = document.getElementById('file-selector');
+    const playlistElement = document.getElementById('playlist');
+    const currentCover = document.getElementById('current-cover');
+    const currentVideo = document.getElementById('current-video');
+    const currentAudio = document.getElementById('current-audio');
+    const playPauseButton = document.getElementById('play-pause');
+    const skipButton = document.getElementById('skip');
+    const playAllButton = document.getElementById('play-all');
+    const shuffleButton = document.getElementById('shuffle');
+    const timeSlider = document.getElementById('time-slider');
+    const timeDisplay = document.getElementById('time-display');
+    const currentTitle = document.getElementById('current-title');
+    const currentDetails = document.getElementById('current-details');
+    const statusTag = document.getElementById('status-tag');
+    const typeTag = document.getElementById('type-tag');
+    const durationTag = document.getElementById('duration-tag');
+    const playlistCount = document.getElementById('playlist-count');
+    const loopButton = document.getElementById('loop-all');
+    const visualizerCanvas = document.getElementById('visualizer');
+    const visualizerCtx = visualizerCanvas.getContext('2d');
+    const tempoSlider = document.getElementById('tempo-slider');
+    const pitchSlider = document.getElementById('pitch-slider');
+    const tempoValueLabel = document.getElementById('tempo-value');
+    const pitchValueLabel = document.getElementById('pitch-value');
+    resizeVisualizer();
+    window.addEventListener('resize', resizeVisualizer);
+    const volumeSlider = document.getElementById('volume-slider');
+    let audioContext = null;
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (error) {
+      audioContext = null;
+    }
+    let analyser = null;
+    let sourceNode = null;
+    let animationId = null;
+    let lastAnalyzedElement = null;
+    let visualFrame = 0;
+    let tempoValue = 1;
+    let pitchSemitones = 0;
+    let soundtouchNode = null;
+    let soundTouchModuleLoaded = false;
+    let soundTouchLoadAttempted = false;
+
+    fileSelector.addEventListener('click', () => fileInput.click());
+    fileSelector.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      fileSelector.classList.add('dragover');
+    });
+
+    fileSelector.addEventListener('dragleave', () => {
+      fileSelector.classList.remove('dragover');
+    });
+
+    fileSelector.addEventListener('drop', (event) => {
+      event.preventDefault();
+      fileSelector.classList.remove('dragover');
+      handleIncomingFiles(event.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (event) => {
+      handleIncomingFiles(event.target.files);
+      fileInput.value = '';
+    });
+
+    playPauseButton.addEventListener('click', () => {
+      if (!activeMedia) return;
+      if (activeMedia.paused) {
+        activeMedia.play();
+        playPauseButton.textContent = '⏸ Pause';
+        statusTag.textContent = 'Playing';
+      } else {
+        activeMedia.pause();
+        playPauseButton.textContent = '▶ Play';
+        statusTag.textContent = 'Paused';
+      }
+    });
+
+    skipButton.addEventListener('click', () => {
+      playNextTrack();
+    });
+
+    shuffleButton.addEventListener('click', () => {
+      shuffleMode = !shuffleMode;
+      shuffleButton.classList.toggle('active', shuffleMode);
+      shuffleButton.textContent = shuffleMode ? '🔀 Shuffle On' : '🔀 Shuffle Off';
+      if (shuffleMode) {
+        refreshShuffleQueue();
+      } else {
+        shuffleQueue.length = 0;
+      }
+    });
+
+    loopButton.addEventListener('click', () => {
+      loopAll = !loopAll;
+      loopButton.textContent = loopAll ? '🔁 Loop On' : '🔁 Loop Off';
+      loopButton.classList.toggle('active', loopAll);
+    });
+
+    playAllButton.addEventListener('click', () => {
+      if (playlist.length === 0) return;
+      playTrack(0);
+    });
+
+    timeSlider.addEventListener('input', () => {
+      if (!activeMedia || !activeMedia.duration) return;
+      const seekTo = (timeSlider.value / 100) * activeMedia.duration;
+      activeMedia.currentTime = seekTo;
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      const level = parseFloat(volumeSlider.value);
+      if (Number.isNaN(level)) return;
+      currentAudio.volume = level;
+      currentVideo.volume = level;
+    });
+
+    tempoSlider.addEventListener('input', () => {
+      tempoValue = parseFloat(tempoSlider.value) || 1;
+      updateTempoLabel();
+      applyPlaybackRate();
+      applySoundTouchParameters();
+    });
+
+    pitchSlider.addEventListener('input', () => {
+      pitchSemitones = parseFloat(pitchSlider.value) || 0;
+      updatePitchLabel();
+      applySoundTouchParameters();
+    });
+
+    updateTempoLabel();
+
+    currentAudio.addEventListener('timeupdate', updateSlider);
+    currentVideo.addEventListener('timeupdate', updateSlider);
+    currentAudio.addEventListener('ended', onActiveTrackEnd);
+    currentVideo.addEventListener('ended', onActiveTrackEnd);
+
+    function handleIncomingFiles(fileList) {
+      const validFiles = Array.from(fileList).filter((file) => {
+        return isAudioFile(file) || isVideoFile(file);
+      });
+
+      if (!validFiles.length) {
+        alert('Only audio (mp3, wav, ogg, m4a) or video (mp4, mov, webm, ogg, mkv, avi) files are supported.');
+        return;
+      }
+
+      resetPlaylist();
+
+      validFiles.forEach((file) => {
+        const isAudio = isAudioFile(file);
+        const isVideo = isVideoFile(file);
+        if (!isAudio && !isVideo) return;
+
+        const objectURL = URL.createObjectURL(file);
+        const track = {
+          title: decodeURIComponent(file.name),
+          artist: 'Unknown artist',
+          album: 'Unknown album',
+          coverImage: null,
+          url: objectURL,
+          isVideo,
+          type: file.type,
+          durationLabel: '0:00',
+        };
+
+        playlist.push(track);
+        readMetadata(file).then((metadata) => {
+          updateTrackMetadata(track, metadata);
+        });
+      });
+
+      renderPlaylist();
+      updatePlaylistStatus();
+      if (playlist.length) {
+        playTrack(0);
+      }
+    }
+
+    function resetPlaylist() {
+      playlist.forEach((track) => URL.revokeObjectURL(track.url));
+      playlist.length = 0;
+      playlistElement.innerHTML = '';
+      currentIndex = -1;
+      activeMedia = null;
+      currentCover.src = DEFAULT_COVER;
+      currentVideo.src = '';
+      currentVideo.style.display = 'none';
+      currentTitle.textContent = 'No track loaded';
+      currentDetails.textContent = 'Drop in some audio or video files to begin.';
+      playPauseButton.disabled = true;
+      skipButton.disabled = true;
+      shuffleButton.disabled = true;
+      playAllButton.disabled = true;
+      timeSlider.disabled = true;
+      timeSlider.value = 0;
+      timeDisplay.textContent = '0:00 / 0:00';
+      statusTag.textContent = 'Idle';
+      typeTag.textContent = '—';
+      durationTag.textContent = '0:00';
+      playlistCount.textContent = '0 tracks';
+      volumeSlider.value = VOLUME_DEFAULT;
+      currentAudio.volume = VOLUME_DEFAULT;
+      currentVideo.volume = VOLUME_DEFAULT;
+      stopVisualizer();
+      shuffleMode = false;
+      shuffleQueue.length = 0;
+      shuffleButton.classList.remove('active');
+      shuffleButton.textContent = '🔀 Shuffle Off';
+      loopAll = true;
+      loopButton.classList.add('active');
+      loopButton.textContent = '🔁 Loop On';
+      loopButton.disabled = true;
+    }
+
+    function renderPlaylist() {
+    playlistElement.innerHTML = '';
+    playlist.forEach((track, index) => {
+      const card = document.createElement('div');
+      card.className = 'track-card';
+      card.innerHTML = `
+        <div class="track-info">
+          <strong>${track.title}</strong>
+            <span>${track.artist} — ${track.album}</span>
+        </div>
+        <div class="track-actions">
+          <button class="secondary play-btn">▶ Play</button>
+        </div>
+      `;
+        const titleEl = card.querySelector('.track-info strong');
+        const detailEl = card.querySelector('.track-info span');
+        track.cardRefs = { titleEl, detailEl };
+        applyTrackText(track);
+        card.querySelector('.play-btn').addEventListener('click', () => playTrack(index));
+        playlistElement.appendChild(card);
+    });
+  }
+
+    function playTrack(index) {
+      if (!playlist[index]) return;
+      const track = playlist[index];
+      currentIndex = index;
+      if (shuffleMode) {
+        removeIndexFromQueue(currentIndex);
+      }
+      playPauseButton.disabled = false;
+      skipButton.disabled = playlist.length < 2;
+      shuffleButton.disabled = playlist.length < 2;
+      playAllButton.disabled = false;
+      timeSlider.disabled = false;
+      statusTag.textContent = 'Loading';
+      typeTag.textContent = track.isVideo ? 'Video' : 'Audio';
+      durationTag.textContent = track.durationLabel;
+
+      let mediaElement;
+      const volumeValue = parseFloat(volumeSlider.value) || VOLUME_DEFAULT;
+      currentAudio.volume = volumeValue;
+      currentVideo.volume = volumeValue;
+      if (track.isVideo) {
+        currentAudio.pause();
+        currentAudio.src = '';
+        currentVideo.style.display = 'block';
+        currentCover.style.display = 'none';
+        currentVideo.muted = false;
+        mediaElement = currentVideo;
+      } else {
+        currentVideo.pause();
+        currentVideo.src = '';
+        currentVideo.style.display = 'none';
+        currentCover.style.display = 'block';
+        currentCover.src = track.coverImage || DEFAULT_COVER;
+        mediaElement = currentAudio;
+      }
+
+      activeMedia = mediaElement;
+      applyPlaybackRate();
+      applySoundTouchParameters();
+      activeMedia.addEventListener(
+        'loadedmetadata',
+        () => {
+          const seconds = Math.round(activeMedia.duration);
+          durationTag.textContent = formatTime(seconds);
+          timeDisplay.textContent = `0:00 / ${formatTime(seconds)}`;
+        },
+        { once: true }
+      );
+      mediaElement.src = track.url;
+      mediaElement.play();
+      void connectVisualizer(mediaElement);
+
+      currentTitle.textContent = track.title;
+      currentDetails.textContent = `${track.artist} — ${track.album}`;
+      playPauseButton.textContent = '⏸ Pause';
+      statusTag.textContent = 'Playing';
+    }
+
+    function updateSlider() {
+      if (!activeMedia || this !== activeMedia) return;
+      if (!activeMedia.duration) return;
+      const percent = (activeMedia.currentTime / activeMedia.duration) * 100;
+      timeSlider.value = percent;
+      timeDisplay.textContent = `${formatTime(activeMedia.currentTime)} / ${formatTime(activeMedia.duration)}`;
+      durationTag.textContent = formatTime(activeMedia.duration);
+    }
+
+    function onActiveTrackEnd() {
+      statusTag.textContent = 'Finished';
+      playPauseButton.textContent = '▶ Play';
+      playNextTrack();
+    }
+
+    function playNextTrack() {
+      if (!playlist.length) {
+        return;
+      }
+      let nextIndex = null;
+      if (shuffleMode && playlist.length > 1) {
+        nextIndex = getNextShuffleIndex();
+        if (nextIndex === null) {
+          setIdleState();
+          return;
+        }
+      } else {
+        nextIndex = currentIndex + 1;
+        if (nextIndex >= playlist.length) {
+          if (!loopAll) {
+            setIdleState();
+            return;
+          }
+          nextIndex = 0;
+        }
+      }
+      playTrack(nextIndex);
+    }
+
+    function updatePlaylistStatus() {
+      playlistCount.textContent = `${playlist.length} track${playlist.length === 1 ? '' : 's'}`;
+      loopButton.disabled = playlist.length === 0;
+    }
+
+    function setIdleState() {
+      if (activeMedia && !activeMedia.paused) {
+        activeMedia.pause();
+      }
+      statusTag.textContent = 'Idle';
+      playPauseButton.textContent = '▶ Play';
+      stopVisualizer();
+    }
+
+    function refreshShuffleQueue(excludeIndex = currentIndex) {
+      if (playlist.length < 2) {
+        shuffleQueue.length = 0;
+        return;
+      }
+      const indexes = playlist
+        .map((_, idx) => idx)
+        .filter((idx) => idx !== excludeIndex);
+      for (let i = indexes.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+      }
+      shuffleQueue = indexes;
+    }
+
+    function removeIndexFromQueue(index) {
+      if (!shuffleMode || !shuffleQueue.length) return;
+      shuffleQueue = shuffleQueue.filter((item) => item !== index);
+    }
+
+    function getNextShuffleIndex() {
+      if (!shuffleQueue.length) {
+        if (!loopAll) {
+          return playlist.length === 1 ? currentIndex : null;
+        }
+        refreshShuffleQueue(currentIndex);
+      }
+      if (!shuffleQueue.length) {
+        return playlist.length === 1 ? currentIndex : null;
+      }
+      const next = shuffleQueue.shift();
+      if (!shuffleQueue.length && loopAll) {
+        refreshShuffleQueue(next);
+      }
+      return next;
+    }
+
+    function formatTime(time) {
+      if (!time || Number.isNaN(time)) return '0:00';
+      const minutes = Math.floor(time / 60);
+      const seconds = Math.floor(time % 60);
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function applyPlaybackRate() {
+      if (!activeMedia) return;
+      if (soundTouchModuleLoaded && soundtouchNode) return;
+      const tempo = Math.min(4, Math.max(0.25, tempoValue));
+      activeMedia.playbackRate = tempo;
+    }
+
+    function applySoundTouchParameters() {
+      const tempo = Math.min(4, Math.max(0.25, tempoValue));
+      const pitchFactor = Math.min(4, Math.max(0.25, Math.pow(2, pitchSemitones / 12)));
+      if (soundTouchModuleLoaded && soundtouchNode) {
+        const params = soundtouchNode.parameters;
+        params.get('tempo').value = tempo;
+        params.get('rate').value = tempo;
+        params.get('pitch').value = pitchFactor;
+        params.get('pitchSemitones').value = pitchSemitones;
+        params.get('playbackRate').value = 1;
+      } else if (activeMedia) {
+        activeMedia.playbackRate = tempo;
+      }
+    }
+
+    function updateTempoLabel() {
+      tempoValueLabel.textContent = `${tempoValue.toFixed(2)}×`;
+    }
+
+    function updatePitchLabel() {
+      const prefix = pitchSemitones > 0 ? '+' : '';
+      pitchValueLabel.textContent = `${prefix}${pitchSemitones.toFixed(1)} st`;
+    }
+
+    function refreshCurrentTrackMetadata(track) {
+      if (!track || currentIndex < 0 || playlist[currentIndex] !== track) {
+        return;
+      }
+      currentTitle.textContent = track.title;
+      currentDetails.textContent = `${track.artist} — ${track.album}`;
+      if (!track.isVideo) {
+        currentCover.src = track.coverImage || DEFAULT_COVER;
+      }
+      typeTag.textContent = track.isVideo ? 'Video' : 'Audio';
+    }
+
+    function getFileExtension(fileName) {
+      const match = fileName.toLowerCase().match(/\.([a-z0-9]+)$/);
+      return match ? match[1] : '';
+    }
+
+    function isAudioFile(file) {
+      const type = (file.type || '').toLowerCase();
+      const ext = getFileExtension(file.name);
+      return type.startsWith('audio/') || allowedAudioExtensions.has(ext);
+    }
+
+    function isVideoFile(file) {
+      const type = (file.type || '').toLowerCase();
+      const ext = getFileExtension(file.name);
+      return type.startsWith('video/') || allowedVideoExtensions.has(ext);
+    }
+
+    function ensureAudioContext() {
+      if (!audioContext) return;
+      if (audioContext.state === 'suspended') {
+        audioContext.resume().catch(() => {});
+      }
+    }
+
+    async function ensureSoundTouchNode() {
+      if (!audioContext || soundTouchModuleLoaded || soundTouchLoadAttempted) return;
+      soundTouchLoadAttempted = true;
+      try {
+        await audioContext.audioWorklet.addModule('soundtouch-processor.js');
+        soundtouchNode = new AudioWorkletNode(audioContext, 'soundtouch-processor', {
+          parameterData: {
+            tempo: tempoValue,
+            pitch: Math.pow(2, pitchSemitones / 12),
+            rate: tempoValue,
+            pitchSemitones,
+            playbackRate: 1,
+          },
+        });
+        soundtouchNode.connect(audioContext.destination);
+        soundTouchModuleLoaded = true;
+        applySoundTouchParameters();
+      } catch (error) {
+        console.warn('SoundTouch worklet could not be initialized, falling back to raw playbackRate.', error);
+      }
+    }
+
+    async function connectVisualizer(media) {
+      if (!audioContext || !media || !visualizerCtx) return;
+      stopVisualizer();
+      ensureAudioContext();
+      if (!analyser) {
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+      }
+      if (!sourceNode || lastAnalyzedElement !== media) {
+        if (sourceNode) {
+          sourceNode.disconnect();
+        }
+        try {
+          sourceNode = audioContext.createMediaElementSource(media);
+        } catch (error) {
+          console.warn('Visualizer source creation failed', error);
+          return;
+        }
+        lastAnalyzedElement = media;
+      }
+      await ensureSoundTouchNode();
+      sourceNode.disconnect();
+      sourceNode.connect(analyser);
+      const outputNode =
+        soundTouchModuleLoaded && soundtouchNode ? soundtouchNode : audioContext.destination;
+      sourceNode.connect(outputNode);
+      startVisualizer();
+    }
+
+    function startVisualizer() {
+      if (!analyser || !visualizerCtx) return;
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      const draw = () => {
+        animationId = requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+        const width = visualizerCanvas.width;
+        const height = visualizerCanvas.height;
+        visualizerCtx.clearRect(0, 0, width, height);
+        const avg = dataArray.reduce((sum, value) => sum + value, 0) / bufferLength;
+        const baseHue = (visualFrame * 1.3) % 360;
+        const bgGradient = visualizerCtx.createLinearGradient(0, 0, width, height);
+        bgGradient.addColorStop(0, `hsla(${baseHue}, 70%, 8%, ${Math.min(0.95, 0.6 + avg / 800)})`);
+        bgGradient.addColorStop(1, `hsla(${(baseHue + 60) % 360}, 60%, 15%, 0.9)`);
+        visualizerCtx.fillStyle = bgGradient;
+        visualizerCtx.fillRect(0, 0, width, height);
+        visualFrame++;
+        const waveRadius = height * (0.3 + (avg / 255) * 0.25);
+        visualizerCtx.save();
+        visualizerCtx.globalCompositeOperation = 'lighter';
+        const auraGradient = visualizerCtx.createRadialGradient(
+          width / 2,
+          height / 2,
+          waveRadius * 0.2,
+          width / 2,
+          height / 2,
+          waveRadius
+        );
+        auraGradient.addColorStop(0, `hsla(${(baseHue + 80) % 360}, 90%, 60%, 0.45)`);
+        auraGradient.addColorStop(1, 'rgba(10, 18, 34, 0)');
+        visualizerCtx.fillStyle = auraGradient;
+        visualizerCtx.beginPath();
+        visualizerCtx.arc(width / 2, height / 2, waveRadius, 0, Math.PI * 2);
+        visualizerCtx.fill();
+        visualizerCtx.lineWidth = 2;
+        visualizerCtx.strokeStyle = `hsla(${(baseHue + 160) % 360}, 70%, 62%, 0.55)`;
+        visualizerCtx.beginPath();
+        visualizerCtx.ellipse(
+          width / 2,
+          height / 2,
+          waveRadius * 1.1,
+          waveRadius * 0.7,
+          visualFrame * 0.004,
+          0,
+          Math.PI * 2
+        );
+        visualizerCtx.stroke();
+        visualizerCtx.restore();
+        const barWidth = (width / bufferLength) * 1.4;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const value = dataArray[i];
+          const barHeight = (value / 255) * height;
+          const hue = (baseHue + i * 1.5) % 360;
+          visualizerCtx.fillStyle = `hsla(${hue}, 90%, 55%, 0.9)`;
+          visualizerCtx.fillRect(x, height - barHeight, barWidth, barHeight);
+          x += barWidth + 1;
+        }
+      };
+      draw();
+    }
+
+    function stopVisualizer() {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      if (visualizerCtx) {
+        visualizerCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+      }
+    }
+
+    function resizeVisualizer() {
+      if (!visualizerCanvas || !visualizerCtx) return;
+      const ratio = window.devicePixelRatio || 1;
+      const width = visualizerCanvas.clientWidth;
+      const height = visualizerCanvas.clientHeight;
+      visualizerCanvas.width = width * ratio;
+      visualizerCanvas.height = height * ratio;
+      visualizerCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    resetPlaylist();
+  </script>
+</body>
+</html>
